@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algebra 2 Socratic Tutor</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 2rem;
+      max-width: 700px;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      margin-bottom: 1rem;
+      padding: 0.5rem;
+    }
+    button {
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #responseBox {
+      white-space: pre-wrap;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+  </style>
+</head>
+<body>
+  <h1>Algebra 2 Socratic Tutor</h1>
+  <p>Paste your Algebra 2 practice problem below and get guided using the Socratic method.</p>
+
+  <textarea id="problemInput" placeholder="Paste your problem here..."></textarea>
+  <button onclick="askTutor()">Ask Tutor</button>
+
+  <div id="responseBox"></div>
+
+  <script>
+    // IMPORTANT: Replace with your real OpenAI API key.
+    // Your key MUST be a string wrapped in quotes.
+    const API_KEY = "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";
+
+    async function askTutor() {
+      const problem = document.getElementById('problemInput').value;
+      const responseBox = document.getElementById('responseBox');
+
+      if (!problem.trim()) {
+        responseBox.textContent = "Please paste a problem first.";
+        return;
+      }
+
+      responseBox.textContent = "Thinking...";
+
+      try {
+        const completion = await axios({
+          method: 'post',
+          url: 'https://api.openai.com/v1/chat/completions',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${API_KEY}`
+          },
+          data: {
+            model: 'gpt-4o-mini',
+            messages: [
+              {
+                role: 'system',
+                content: 'You are a Socratic math tutor. You never give answers outright. You only ask guiding questions that help the student discover the next step in solving the problem. Keep responses short and focused.'
+              },
+              {
+                role: 'user',
+                content: problem
+              }
+            ]
+          }
+        });
+
+        const tutorReply = completion.data.choices[0].message.content;
+        responseBox.textContent = tutorReply;
+      } catch (error) {
+        console.error(error);
+        responseBox.textContent = "Error contacting the tutor. Check your API key or network.";
+      }
+    }
+
+    /* ------------------------------------------------------------
+       BASIC TEST CASES (run in browser console)
+       ------------------------------------------------------------
+       1. Ensure askTutor is defined:
+          typeof askTutor === 'function'
+
+       2. Ensure empty input produces validation message:
+          document.getElementById('problemInput').value = '';
+          askTutor();
+
+       3. Ensure API key is recognized as a string:
+          console.log(API_KEY);
+
+       If you'd like automated JS tests or browser-based logging,
+       I can add a full testing harness. Just ask! 
+       ------------------------------------------------------------ */
+  </script>
+</body>
+</html>
